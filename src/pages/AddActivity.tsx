@@ -33,9 +33,7 @@ export default function AddActivity({ onDone, onCancel, edit, editPhotoUrl }: {
   }, [file]);
 
   const recentDates = [0, -1, -2].map((n) => addDays(today(), n));
-  // Een oudere training kun je nog wijzigen, maar niet naar een andere datum verplaatsen
-  const dateLocked = Boolean(edit && !recentDates.includes(edit.activity_date));
-  const dates = dateLocked ? [edit!.activity_date] : recentDates;
+  const otherDate = !recentDates.includes(date);
   const mins = parseInt(duration, 10) || 0;
   const km = parseFloat(distance.replace(',', '.'));
   const recent = [...new Set(data.activities.filter((a) => a.user_id === me.id && a.sport === sport && a.label)
@@ -114,12 +112,17 @@ export default function AddActivity({ onDone, onCancel, edit, editPhotoUrl }: {
         )}
 
         <div className="field">
-          <span>Wanneer?{dateLocked && ' (datum kan niet meer veranderen)'}</span>
+          <span>Wanneer?</span>
           <div className="segmented">
-            {dates.map((d) => (
+            {recentDates.map((d) => (
               <button type="button" key={d} className={date === d ? 'on' : ''} onClick={() => setDate(d)}>{relativeDay(d)}</button>
             ))}
           </div>
+          <label className="time-row">
+            <span className={otherDate ? 'small' : 'muted small'}>{otherDate ? <b>📅 Andere datum:</b> : '📅 Of kies een andere datum:'}</span>
+            <input type="date" value={date} max={today()}
+              onChange={(e) => e.target.value && e.target.value <= today() && setDate(e.target.value)} />
+          </label>
         </div>
 
         <label className="field">
